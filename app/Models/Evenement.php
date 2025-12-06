@@ -46,4 +46,9 @@ class Evenement extends Model
         }
         return ($this->montant_collecte_actuel / $this->montant_collecte_vise) * 100;
     }
+
+    public function contributions()
+    {
+        return $this->hasMany(Contribution::class);
+    }
 }
