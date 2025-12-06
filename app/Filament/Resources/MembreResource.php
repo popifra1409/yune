@@ -30,7 +30,8 @@ class MembreResource extends Resource
                             ->required()
                             ->searchable()
                             ->preload()
-                            ->label('Utilisateur'),
+                            ->label('Utilisateur')
+                            ->getOptionLabelFromRecordUsing(fn($record) => $record->name . ' ' . $record->prenom),
                         Forms\Components\TextInput::make('numero_membre')
                             ->required()
                             ->unique(ignoreRecord: true)
@@ -57,16 +58,19 @@ class MembreResource extends Resource
                             ->relationship('pere', 'numero_membre')
                             ->searchable()
                             ->preload()
+                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
                             ->label('Père'),
                         Forms\Components\Select::make('mere_id')
                             ->relationship('mere', 'numero_membre')
                             ->searchable()
                             ->preload()
+                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
                             ->label('Mère'),
                         Forms\Components\Select::make('conjoint_id')
                             ->relationship('conjoint', 'numero_membre')
                             ->searchable()
                             ->preload()
+                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
                             ->label('Conjoint(e)'),
                     ])
                     ->columns(3)
@@ -78,35 +82,37 @@ class MembreResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('user.name')
-                    ->numeric()
-                    ->sortable(),
                 Tables\Columns\TextColumn::make('numero_membre')
-                    ->searchable(),
+                    ->searchable()
+                    ->sortable()
+                    ->label('N° Membre'),
+                Tables\Columns\TextColumn::make('user.name')
+                    ->searchable()
+                    ->formatStateUsing(fn($record) => $record->user->name . ' ' . $record->user->prenom)
+                    ->label('Nom complet'),
+                Tables\Columns\TextColumn::make('user.telephone')
+                    ->searchable()
+                    ->label('Téléphone'),
                 Tables\Columns\TextColumn::make('date_adhesion')
-                    ->date()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('statut_membre'),
-                Tables\Columns\TextColumn::make('pere.id')
-                    ->numeric()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('mere.id')
-                    ->numeric()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('conjoint.id')
-                    ->numeric()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
+                    ->date('d/m/Y')
                     ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Date d\'adhésion'),
+                Tables\Columns\TextColumn::make('statut_membre')
+                    ->badge()
+                    ->color(fn(string $state): string => match ($state) {
+                        'actif' => 'success',
+                        'inactif' => 'gray',
+                        'honneur' => 'warning',
+                    })
+                    ->label('Statut'),
             ])
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('statut_membre')
+                    ->options([
+                        'actif' => 'Actif',
+                        'inactif' => 'Inactif',
+                        'honneur' => 'Honneur',
+                    ]),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

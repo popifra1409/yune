@@ -19,7 +19,18 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'prenom',
         'email',
+        'telephone',
+        'whatsapp',
+        'date_naissance',
+        'photo',
+        'adresse',
+        'type_piece',
+        'numero_piece',
+        'date_validite_piece',
+        'fichier_piece',
+        'statut',
         'password',
     ];
 
@@ -43,6 +54,13 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'date_naissance' => 'date',
+            'date_validite_piece' => 'date',
         ];
+    }
+
+    public function getNomCompletAttribute(): string
+    {
+        return $this->name . ' ' . $this->prenom;
     }
 }

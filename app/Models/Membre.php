@@ -44,4 +44,9 @@ class Membre extends Model
     {
         return $this->belongsTo(Membre::class, 'conjoint_id');
     }
+
+    public function getNomCompletAttribute(): string
+    {
+        return $this->numero_membre . ' - ' . $this->user->name . ' ' . $this->user->prenom;
+    }
 }

@@ -36,6 +36,7 @@ class ContributionResource extends Resource
                             ->required()
                             ->searchable()
                             ->preload()
+                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
                             ->label('Membre'),
                         Forms\Components\TextInput::make('montant')
                             ->required()
