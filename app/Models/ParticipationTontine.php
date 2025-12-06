@@ -30,7 +30,7 @@ class ParticipationTontine extends Model
 
     public function tontine(): BelongsTo
     {
-        return $this->belongsTo(Tontine::class);
+        return $this->belongsTo(Tontine::class, 'tontine_id');
     }
 
     public function membre(): BelongsTo

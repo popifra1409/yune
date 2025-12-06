@@ -88,63 +88,63 @@ class TontineResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-        ->columns([
-            Tables\Columns\TextColumn::make('nom')
-                ->searchable()
-                ->sortable()
-                ->label('Nom'),
-            Tables\Columns\TextColumn::make('montant_periodique')
-                ->money('XAF')
-                ->sortable()
-                ->label('Montant'),
-            Tables\Columns\TextColumn::make('periodicite')
-                ->badge()
-                ->label('Périodicité'),
-            Tables\Columns\TextColumn::make('date_debut')
-                ->date('d/m/Y')
-                ->sortable()
-                ->label('Date début'),
-            Tables\Columns\TextColumn::make('date_fin')
-                ->date('d/m/Y')
-                ->sortable()
-                ->label('Date fin'),
-            Tables\Columns\TextColumn::make('participations_count')
-                ->counts('participations')
-                ->label('Participants'),
-            Tables\Columns\TextColumn::make('statut')
-                ->badge()
-                ->color(fn (string $state): string => match ($state) {
-                    'active' => 'success',
-                    'terminee' => 'gray',
-                    'suspendue' => 'warning',
-                })
-                ->label('Statut'),
-        ])
-        ->filters([
-            Tables\Filters\SelectFilter::make('statut')
-                ->options([
-                    'active' => 'Active',
-                    'terminee' => 'Terminée',
-                    'suspendue' => 'Suspendue',
+            ->columns([
+                Tables\Columns\TextColumn::make('nom')
+                    ->searchable()
+                    ->sortable()
+                    ->label('Nom'),
+                Tables\Columns\TextColumn::make('montant_periodique')
+                    ->money('XAF')
+                    ->sortable()
+                    ->label('Montant'),
+                Tables\Columns\TextColumn::make('periodicite')
+                    ->badge()
+                    ->label('Périodicité'),
+                Tables\Columns\TextColumn::make('date_debut')
+                    ->date('d/m/Y')
+                    ->sortable()
+                    ->label('Date début'),
+                Tables\Columns\TextColumn::make('date_fin')
+                    ->date('d/m/Y')
+                    ->sortable()
+                    ->label('Date fin'),
+                Tables\Columns\TextColumn::make('participations_count')
+                    ->getStateUsing(fn($record) => $record->participations()->count())
+                    ->label('Participants'),
+                Tables\Columns\TextColumn::make('statut')
+                    ->badge()
+                    ->color(fn(string $state): string => match ($state) {
+                        'active' => 'success',
+                        'terminee' => 'gray',
+                        'suspendue' => 'warning',
+                    })
+                    ->label('Statut'),
+            ])
+            ->filters([
+                Tables\Filters\SelectFilter::make('statut')
+                    ->options([
+                        'active' => 'Active',
+                        'terminee' => 'Terminée',
+                        'suspendue' => 'Suspendue',
+                    ]),
+            ])
+            ->actions([
+                Tables\Actions\Action::make('planifier')
+                    ->label('Planifier les tours')
+                    ->icon('heroicon-o-calendar')
+                    ->color('success')
+                    ->requiresConfirmation()
+                    ->action(function ($record) {
+                        $record->planifierTours();
+                    })
+                    ->visible(fn($record) => $record->participations()->count() > 0),
+                Tables\Actions\EditAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
                 ]),
-        ])
-        ->actions([
-            Tables\Actions\Action::make('planifier')
-                ->label('Planifier les tours')
-                ->icon('heroicon-o-calendar')
-                ->color('success')
-                ->requiresConfirmation()
-                ->action(function ($record) {
-                    $record->planifierTours();
-                })
-                ->visible(fn ($record) => $record->participations()->count() > 0),
-            Tables\Actions\EditAction::make(),
-        ])
-        ->bulkActions([
-            Tables\Actions\BulkActionGroup::make([
-                Tables\Actions\DeleteBulkAction::make(),
-            ]),
-        ]);
+            ]);
     }
 
     public static function getRelations(): array

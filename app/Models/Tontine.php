@@ -30,7 +30,7 @@ class Tontine extends Model
 
     public function participations(): HasMany
     {
-        return $this->hasMany(ParticipationTontine::class);
+        return $this->hasMany(ParticipationTontine::class, 'tontine_id');
     }
 
     // Algorithme de planification automatique
