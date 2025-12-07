@@ -13,6 +13,15 @@ return new class extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->string('type');
+            $table->text('message');
+            $table->json('data')->nullable();
+            $table->boolean('lu')->default(false);
+            $table->dateTime('lu_at')->nullable();
+            $table->enum('canal', ['email', 'push', 'whatsapp', 'sms', 'database'])->default('database');
+            $table->boolean('envoye')->default(false);
+            $table->dateTime('envoye_at')->nullable();
             $table->timestamps();
         });
     }
