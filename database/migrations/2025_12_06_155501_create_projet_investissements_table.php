@@ -13,6 +13,14 @@ return new class extends Migration
     {
         Schema::create('projet_investissements', function (Blueprint $table) {
             $table->id();
+            $table->string('titre');
+            $table->text('description')->nullable();
+            $table->decimal('budget_total', 10, 2);
+            $table->decimal('montant_collecte', 10, 2)->default(0);
+            $table->date('date_debut');
+            $table->date('date_fin_prevue')->nullable();
+            $table->enum('statut', ['planification', 'collecte', 'execution', 'termine', 'annule'])->default('planification');
+            $table->foreignId('responsable_id')->constrained('membres')->onDelete('cascade');
             $table->timestamps();
         });
     }
