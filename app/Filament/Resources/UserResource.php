@@ -106,6 +106,24 @@ class UserResource extends Resource
                             ->label('Statut'),
                     ])
                     ->columns(2),
+
+                Forms\Components\Section::make('Rôles et Permissions')
+                    ->schema([
+                        Forms\Components\Select::make('roles')
+                            ->multiple()
+                            ->relationship('roles', 'name')
+                            ->preload()
+                            ->searchable()
+                            ->label('Rôles'),
+                        Forms\Components\Select::make('permissions')
+                            ->multiple()
+                            ->relationship('permissions', 'name')
+                            ->preload()
+                            ->searchable()
+                            ->label('Permissions spécifiques'),
+                    ])
+                    ->columns(1)
+                    ->collapsed(),
             ]);
     }
 
