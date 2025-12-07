@@ -159,4 +159,23 @@ class RapportReunionResource extends Resource
             'edit' => Pages\EditRapportReunion::route('/{record}/edit'),
         ];
     }
+    public static function canViewAny(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('voir_reunions') : false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('rediger_rapports') : false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('rediger_rapports') : false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('supprimer_reunions') : false;
+    }
 }

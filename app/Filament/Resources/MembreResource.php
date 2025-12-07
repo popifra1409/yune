@@ -139,4 +139,27 @@ class MembreResource extends Resource
             'edit' => Pages\EditMembre::route('/{record}/edit'),
         ];
     }
+
+    /**
+     * @return bool
+     */
+    public static function canViewAny(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('voir_membres') : false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('creer_membres') : false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('modifier_membres') : false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('supprimer_membres') : false;
+    }
 }

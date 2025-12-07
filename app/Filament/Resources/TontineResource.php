@@ -162,4 +162,24 @@ class TontineResource extends Resource
             'edit' => Pages\EditTontine::route('/{record}/edit'),
         ];
     }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('voir_tontines') : false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('creer_tontines') : false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('modifier_tontines') : false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('supprimer_tontines') : false;
+    }
 }

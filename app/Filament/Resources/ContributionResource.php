@@ -156,4 +156,24 @@ class ContributionResource extends Resource
             'edit' => Pages\EditContribution::route('/{record}/edit'),
         ];
     }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('voir_contributions') : false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('creer_contributions') : false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('modifier_contributions') : false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('supprimer_contributions') : false;
+    }
 }
