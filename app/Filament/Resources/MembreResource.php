@@ -23,58 +23,65 @@ class MembreResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Section::make('Informations du membre')
-                    ->schema([
-                        Forms\Components\Select::make('user_id')
-                            ->relationship('user', 'name')
-                            ->required()
-                            ->searchable()
-                            ->preload()
-                            ->label('Utilisateur')
-                            ->getOptionLabelFromRecordUsing(fn($record) => $record->name . ' ' . $record->prenom),
-                        Forms\Components\TextInput::make('numero_membre')
-                            ->required()
-                            ->unique(ignoreRecord: true)
-                            ->label('Numéro de membre'),
-                        Forms\Components\DatePicker::make('date_adhesion')
-                            ->required()
-                            ->default(now())
-                            ->label('Date d\'adhésion'),
-                        Forms\Components\Select::make('statut_membre')
-                            ->options([
-                                'actif' => 'Actif',
-                                'inactif' => 'Inactif',
-                                'honneur' => 'Honneur',
-                            ])
-                            ->required()
-                            ->default('actif')
-                            ->label('Statut'),
-                    ])
-                    ->columns(2),
+                Forms\Components\Tabs::make('Profil du membre')
+                    ->tabs([
+                        Forms\Components\Tabs\Tab::make('Informations')
+                            ->schema([
+                                Forms\Components\Section::make('Informations du membre')
+                                    ->schema([
+                                        Forms\Components\Select::make('user_id')
+                                            ->relationship('user', 'name')
+                                            ->required()
+                                            ->searchable()
+                                            ->preload()
+                                            ->getOptionLabelFromRecordUsing(fn($record) => $record->name . ' ' . $record->prenom)
+                                            ->label('Utilisateur'),
+                                        Forms\Components\TextInput::make('numero_membre')
+                                            ->required()
+                                            ->unique(ignoreRecord: true)
+                                            ->label('Numéro de membre'),
+                                        Forms\Components\DatePicker::make('date_adhesion')
+                                            ->required()
+                                            ->default(now())
+                                            ->label('Date d\'adhésion'),
+                                        Forms\Components\Select::make('statut_membre')
+                                            ->options([
+                                                'actif' => 'Actif',
+                                                'inactif' => 'Inactif',
+                                                'honneur' => 'Honneur',
+                                            ])
+                                            ->required()
+                                            ->default('actif')
+                                            ->label('Statut'),
+                                    ])
+                                    ->columns(2),
 
-                Forms\Components\Section::make('Informations généalogiques')
-                    ->schema([
-                        Forms\Components\Select::make('pere_id')
-                            ->relationship('pere', 'numero_membre')
-                            ->searchable()
-                            ->preload()
-                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
-                            ->label('Père'),
-                        Forms\Components\Select::make('mere_id')
-                            ->relationship('mere', 'numero_membre')
-                            ->searchable()
-                            ->preload()
-                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
-                            ->label('Mère'),
-                        Forms\Components\Select::make('conjoint_id')
-                            ->relationship('conjoint', 'numero_membre')
-                            ->searchable()
-                            ->preload()
-                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
-                            ->label('Conjoint(e)'),
+                                Forms\Components\Section::make('Informations généalogiques')
+                                    ->schema([
+                                        Forms\Components\Select::make('pere_id')
+                                            ->relationship('pere', 'numero_membre')
+                                            ->searchable()
+                                            ->preload()
+                                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
+                                            ->label('Père'),
+                                        Forms\Components\Select::make('mere_id')
+                                            ->relationship('mere', 'numero_membre')
+                                            ->searchable()
+                                            ->preload()
+                                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
+                                            ->label('Mère'),
+                                        Forms\Components\Select::make('conjoint_id')
+                                            ->relationship('conjoint', 'numero_membre')
+                                            ->searchable()
+                                            ->preload()
+                                            ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
+                                            ->label('Conjoint(e)'),
+                                    ])
+                                    ->columns(3)
+                                    ->collapsed(),
+                            ]),
                     ])
-                    ->columns(3)
-                    ->collapsed(),
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -115,6 +122,7 @@ class MembreResource extends Resource
                     ]),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([
@@ -122,6 +130,19 @@ class MembreResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        $query = parent::getEloquentQuery();
+        $user = auth()->user();
+
+        // Si l'utilisateur est un membre simple, ne montrer que son propre profil
+        if ($user && $user->hasRole('Membre') && !$user->hasAnyRole(['Super Admin', 'Président', 'Secrétaire', 'Trésorier'])) {
+            return $query->where('user_id', $user->id);
+        }
+
+        return $query;
     }
 
     public static function getRelations(): array
@@ -136,6 +157,7 @@ class MembreResource extends Resource
         return [
             'index' => Pages\ListMembres::route('/'),
             'create' => Pages\CreateMembre::route('/create'),
+            'view' => Pages\ViewMembre::route('/{record}'),
             'edit' => Pages\EditMembre::route('/{record}/edit'),
         ];
     }
@@ -145,21 +167,33 @@ class MembreResource extends Resource
      */
     public static function canViewAny(): bool
     {
-        return auth()->check() ? auth()->user()->hasPermissionTo('voir_membres') : false;
+        $user = auth()->user();
+        if (!$user) return false;
+
+        // Super Admin, Président, Secrétaire, Trésorier peuvent voir tous les membres
+        if ($user->hasAnyRole(['Super Admin', 'Président', 'Secrétaire', 'Trésorier'])) {
+            return true;
+        }
+
+        // Les membres simples peuvent voir la liste (pour voir leur propre profil)
+        return $user->hasPermissionTo('voir_membres');
     }
 
-    public static function canCreate(): bool
+    public static function canView($record): bool
     {
-        return auth()->check() ? auth()->user()->hasPermissionTo('creer_membres') : false;
-    }
+        $user = auth()->user();
+        if (!$user) return false;
 
-    public static function canEdit($record): bool
-    {
-        return auth()->check() ? auth()->user()->hasPermissionTo('modifier_membres') : false;
-    }
+        // Super Admin, Président, Secrétaire, Trésorier peuvent voir tous les profils
+        if ($user->hasAnyRole(['Super Admin', 'Président', 'Secrétaire', 'Trésorier'])) {
+            return true;
+        }
 
-    public static function canDelete($record): bool
-    {
-        return auth()->check() ? auth()->user()->hasPermissionTo('supprimer_membres') : false;
+        // Les membres simples ne peuvent voir que leur propre profil
+        if ($user->hasRole('Membre')) {
+            return $record->user_id === $user->id;
+        }
+
+        return false;
     }
 }
