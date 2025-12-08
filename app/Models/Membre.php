@@ -18,10 +18,22 @@ class Membre extends Model
         'pere_id',
         'mere_id',
         'conjoint_id',
+        'frais_inscription',
+        'frais_inscription_paye',
+        'date_paiement_inscription',
+        'solde_fonds_secours',
+        'solde_fonds_roulement',
+        'participe_prets',
     ];
 
     protected $casts = [
         'date_adhesion' => 'date',
+        'date_paiement_inscription' => 'date',
+        'frais_inscription' => 'decimal:2',
+        'solde_fonds_secours' => 'decimal:2',
+        'solde_fonds_roulement' => 'decimal:2',
+        'frais_inscription_paye' => 'boolean',
+        'participe_prets' => 'boolean',
     ];
 
     // Relations
@@ -63,5 +75,10 @@ class Membre extends Model
     public function getNomCompletAttribute(): string
     {
         return $this->numero_membre . ' - ' . $this->user->name . ' ' . $this->user->prenom;
+    }
+
+    public function prets()
+    {
+        return $this->hasMany(Pret::class);
     }
 }

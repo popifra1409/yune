@@ -49,6 +49,59 @@ class ViewMembre extends ViewRecord
                     ])
                     ->columns(3),
 
+                Components\Section::make('Informations Financières')
+                    ->schema([
+                        Components\TextEntry::make('frais_inscription')
+                            ->money('XAF')
+                            ->label('Frais d\'inscription'),
+                        Components\IconEntry::make('frais_inscription_paye')
+                            ->boolean()
+                            ->label('Payé'),
+                        Components\TextEntry::make('date_paiement_inscription')
+                            ->date('d/m/Y')
+                            ->label('Date de paiement'),
+                        Components\TextEntry::make('solde_fonds_secours')
+                            ->money('XAF')
+                            ->label('Fonds de secours'),
+                        Components\TextEntry::make('solde_fonds_roulement')
+                            ->money('XAF')
+                            ->label('Fonds de roulement'),
+                        Components\IconEntry::make('participe_prets')
+                            ->boolean()
+                            ->label('Participe aux prêts'),
+                    ])
+                    ->columns(3),
+
+                Components\Section::make('Historique des prêts')
+                    ->schema([
+                        Components\RepeatableEntry::make('prets')
+                            ->schema([
+                                Components\TextEntry::make('montant_principal')
+                                    ->money('XAF')
+                                    ->label('Principal'),
+                                Components\TextEntry::make('taux_interet')
+                                    ->suffix('%')
+                                    ->label('Taux'),
+                                Components\TextEntry::make('montant_total')
+                                    ->money('XAF')
+                                    ->label('Total'),
+                                Components\TextEntry::make('montant_rembourse')
+                                    ->money('XAF')
+                                    ->label('Remboursé'),
+                                Components\TextEntry::make('montant_restant')
+                                    ->money('XAF')
+                                    ->label('Restant'),
+                                Components\TextEntry::make('date_octroi')
+                                    ->date('d/m/Y')
+                                    ->label('Date'),
+                                Components\TextEntry::make('statut')
+                                    ->badge()
+                                    ->label('Statut'),
+                            ])
+                            ->columns(4),
+                    ])
+                    ->collapsible(),
+
                 Components\Section::make('Historique des contributions aux événements')
                     ->schema([
                         Components\RepeatableEntry::make('contributions')

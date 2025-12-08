@@ -20,11 +20,13 @@ class Contribution extends Model
         'statut',
         'validee_par_id',
         'commentaire',
+        'prelevee_fonds_secours',
     ];
 
     protected $casts = [
         'date_contribution' => 'date',
         'montant' => 'decimal:2',
+        'prelevee_fonds_secours' => 'boolean',
     ];
 
     // Relations
@@ -49,22 +51,37 @@ class Contribution extends Model
         // Quand une contribution est créée ou mise à jour
         static::saved(function (Contribution $contribution) {
             if ($contribution->statut === 'validee') {
+                // Mettre à jour le montant collecté de l'événement
                 $contribution->evenement->update([
                     'montant_collecte_actuel' => $contribution->evenement->contributions()
                         ->where('statut', 'validee')
                         ->sum('montant')
                 ]);
+
+                // Si prélevée du fonds de secours, déduire du solde du membre
+                if ($contribution->prelevee_fonds_secours && $contribution->isDirty('statut')) {
+                    $membre = $contribution->membre;
+                    if ($membre->solde_fonds_secours >= $contribution->montant) {
+                        $membre->decrement('solde_fonds_secours', $contribution->montant);
+                    }
+                }
             }
         });
 
         // Quand une contribution est supprimée
         static::deleted(function (Contribution $contribution) {
             if ($contribution->statut === 'validee') {
+                // Mettre à jour le montant collecté
                 $contribution->evenement->update([
                     'montant_collecte_actuel' => $contribution->evenement->contributions()
                         ->where('statut', 'validee')
                         ->sum('montant')
                 ]);
+
+                // Rembourser le fonds de secours si c'était prélevé
+                if ($contribution->prelevee_fonds_secours) {
+                    $contribution->membre->increment('solde_fonds_secours', $contribution->montant);
+                }
             }
         });
     }

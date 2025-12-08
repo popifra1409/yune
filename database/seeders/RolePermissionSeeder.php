@@ -65,6 +65,13 @@ class RolePermissionSeeder extends Seeder
             'voir_notifications',
             'envoyer_notifications',
 
+            // Prêts
+            'voir_prets',
+            'creer_prets',
+            'modifier_prets',
+            'approuver_prets',
+            'supprimer_prets',
+
             // Utilisateurs
             'voir_utilisateurs',
             'creer_utilisateurs',
@@ -108,6 +115,10 @@ class RolePermissionSeeder extends Seeder
             'modifier_projets',
             'voir_notifications',
             'envoyer_notifications',
+            'voir_prets',
+            'creer_prets',
+            'modifier_prets',
+            'approuver_prets',
         ]);
 
         // Secrétaire - Gestion administrative

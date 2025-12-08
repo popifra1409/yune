@@ -62,6 +62,26 @@ class ContributionResource extends Resource
                             ->required()
                             ->default('especes')
                             ->label('Mode de paiement'),
+                        Forms\Components\Toggle::make('prelevee_fonds_secours')
+                            ->label('Prélever du fonds de secours')
+                            ->helperText('Si activé, le montant sera déduit du fonds de secours du membre lors de la validation')
+                            ->reactive()
+                            ->afterStateUpdated(function ($state, callable $set, callable $get) {
+                                if ($state) {
+                                    $membreId = $get('membre_id');
+                                    if ($membreId) {
+                                        $membre = \App\Models\Membre::find($membreId);
+                                        $montant = $get('montant') ?? 0;
+                                        if ($membre && $membre->solde_fonds_secours < $montant) {
+                                            \Filament\Notifications\Notification::make()
+                                                ->warning()
+                                                ->title('Fonds de secours insuffisant')
+                                                ->body("Solde actuel : {$membre->solde_fonds_secours} FCFA. Montant demandé : {$montant} FCFA")
+                                                ->send();
+                                        }
+                                    }
+                                }
+                            }),
                         Forms\Components\TextInput::make('reference_paiement')
                             ->maxLength(255)
                             ->label('Référence de paiement'),

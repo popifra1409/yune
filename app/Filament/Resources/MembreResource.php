@@ -80,6 +80,41 @@ class MembreResource extends Resource
                                     ->columns(3)
                                     ->collapsed(),
                             ]),
+                        Forms\Components\Tabs\Tab::make('Informations Financières')
+                            ->schema([
+                                Forms\Components\Section::make('Frais d\'inscription')
+                                    ->schema([
+                                        Forms\Components\TextInput::make('frais_inscription')
+                                            ->required()
+                                            ->numeric()
+                                            ->prefix('FCFA')
+                                            ->default(0)
+                                            ->label('Montant des frais'),
+                                        Forms\Components\Toggle::make('frais_inscription_paye')
+                                            ->label('Frais payés'),
+                                        Forms\Components\DatePicker::make('date_paiement_inscription')
+                                            ->label('Date de paiement'),
+                                    ])
+                                    ->columns(3),
+
+                                Forms\Components\Section::make('Fonds')
+                                    ->schema([
+                                        Forms\Components\TextInput::make('solde_fonds_secours')
+                                            ->numeric()
+                                            ->prefix('FCFA')
+                                            ->default(0)
+                                            ->label('Solde fonds de secours'),
+                                        Forms\Components\TextInput::make('solde_fonds_roulement')
+                                            ->numeric()
+                                            ->prefix('FCFA')
+                                            ->default(0)
+                                            ->label('Solde fonds de roulement'),
+                                        Forms\Components\Toggle::make('participe_prets')
+                                            ->label('Participe aux prêts')
+                                            ->helperText('Le membre doit avoir un solde fonds de roulement pour participer'),
+                                    ])
+                                    ->columns(3),
+                            ]),
                     ])
                     ->columnSpanFull(),
             ]);
