@@ -26,29 +26,19 @@ class RemboursementResource extends Resource
                 Forms\Components\Section::make('Informations du remboursement')
                     ->schema([
                         Forms\Components\Select::make('pret_id')
-                            ->relationship('pret')
-                            ->required()
-                            ->searchable()
-                            ->preload()
-                            ->getOptionLabelUsing(
-                                fn($value): ?string =>
-                                \App\Models\Pret::find($value)?->membre->user->name . ' - ' .
-                                    number_format(\App\Models\Pret::find($value)?->montant_restant ?? 0, 0, ',', ' ') . ' FCFA restant'
-                            )
-                            ->getSearchResultsUsing(function (string $search) {
+                            ->label('Prêt')
+                            ->options(function () {
                                 return \App\Models\Pret::where('statut', 'en_cours')
-                                    ->whereHas('membre.user', function ($query) use ($search) {
-                                        $query->where('name', 'like', "%{$search}%")
-                                            ->orWhere('prenom', 'like', "%{$search}%");
-                                    })
-                                    ->limit(50)
+                                    ->with('membre.user')
                                     ->get()
                                     ->mapWithKeys(fn($pret) => [
-                                        $pret->id => $pret->membre->user->name . ' - ' .
-                                            number_format($pret->montant_restant, 0, ',', ' ') . ' FCFA restant'
+                                        $pret->id => $pret->membre->user->name . ' ' . $pret->membre->user->prenom .
+                                            ' - Restant: ' . number_format($pret->montant_restant, 0, ',', ' ') . ' FCFA'
                                     ]);
                             })
-                            ->label('Prêt'),
+                            ->required()
+                            ->searchable()
+                            ->preload(),
                         Forms\Components\TextInput::make('montant')
                             ->required()
                             ->numeric()
@@ -183,5 +173,25 @@ class RemboursementResource extends Resource
             'create' => Pages\CreateRemboursement::route('/create'),
             'edit' => Pages\EditRemboursement::route('/{record}/edit'),
         ];
+    }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('voir_prets') : false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('creer_prets') : false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('modifier_prets') : false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('supprimer_prets') : false;
     }
 }

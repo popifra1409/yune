@@ -83,11 +83,16 @@ class PretResource extends Resource
                             ->reactive()
                             ->afterStateUpdated(function ($state, callable $get, callable $set) {
                                 $total = $get('montant_total') ?? 0;
-                                $set('montant_mensuel', $total / $state);
+                                $duree = (int) $state;
 
-                                $dateOctroi = $get('date_octroi');
-                                if ($dateOctroi) {
-                                    $set('date_echeance', now()->parse($dateOctroi)->addMonths($state));
+                                // Éviter la division par zéro
+                                if ($duree > 0) {
+                                    $set('montant_mensuel', $total / $duree);
+
+                                    $dateOctroi = $get('date_octroi');
+                                    if ($dateOctroi) {
+                                        $set('date_echeance', now()->parse($dateOctroi)->addMonths($duree));
+                                    }
                                 }
                             })
                             ->label('Durée'),
@@ -99,23 +104,23 @@ class PretResource extends Resource
                         Forms\Components\TextInput::make('montant_total')
                             ->numeric()
                             ->prefix('FCFA')
-                            ->disabled()
+                            ->readonly()
                             ->label('Montant total (Principal + Intérêts)'),
                         Forms\Components\TextInput::make('montant_mensuel')
                             ->numeric()
                             ->prefix('FCFA')
-                            ->disabled()
+                            ->readonly()
                             ->label('Mensualité'),
                         Forms\Components\TextInput::make('montant_rembourse')
                             ->numeric()
                             ->prefix('FCFA')
-                            ->disabled()
+                            ->readonly()
                             ->default(0)
                             ->label('Montant remboursé'),
                         Forms\Components\TextInput::make('montant_restant')
                             ->numeric()
                             ->prefix('FCFA')
-                            ->disabled()
+                            ->readonly()
                             ->label('Montant restant'),
                     ])
                     ->columns(4),
@@ -127,13 +132,13 @@ class PretResource extends Resource
                             ->default(now())
                             ->reactive()
                             ->afterStateUpdated(function ($state, callable $get, callable $set) {
-                                $duree = $get('duree_mois') ?? 12;
+                                $duree = (int) ($get('duree_mois') ?? 12); // Conversion en entier
                                 $set('date_echeance', now()->parse($state)->addMonths($duree));
                             })
                             ->label('Date d\'octroi'),
                         Forms\Components\DatePicker::make('date_echeance')
                             ->required()
-                            ->disabled()
+                            ->readonly()
                             ->label('Date d\'échéance'),
                         Forms\Components\Select::make('statut')
                             ->options([
@@ -244,5 +249,25 @@ class PretResource extends Resource
             'create' => Pages\CreatePret::route('/create'),
             'edit' => Pages\EditPret::route('/{record}/edit'),
         ];
+    }
+
+    public static function canViewAny(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('voir_prets') : false;
+    }
+
+    public static function canCreate(): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('creer_prets') : false;
+    }
+
+    public static function canEdit($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('modifier_prets') : false;
+    }
+
+    public static function canDelete($record): bool
+    {
+        return auth()->check() ? auth()->user()->hasPermissionTo('supprimer_prets') : false;
     }
 }
