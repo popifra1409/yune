@@ -106,22 +106,32 @@ class TransactionResource extends Resource
                             ->getOptionLabelFromRecordUsing(fn($record) => $record->numero_membre . ' - ' . $record->user->name . ' ' . $record->user->prenom)
                             ->label('Membre'),
                         Forms\Components\Select::make('contribution_id')
-                            ->relationship('contribution', 'id')
+                            ->options(function () {
+                                return \App\Models\Contribution::with(['membre.user', 'evenement'])
+                                    ->get()
+                                    ->mapWithKeys(fn($contribution) => [
+                                        $contribution->id => 'Contribution #' . $contribution->id . ' - ' .
+                                            $contribution->evenement->titre . ' - ' .
+                                            $contribution->membre->user->name . ' - ' .
+                                            number_format($contribution->montant, 0, ',', ' ') . ' FCFA'
+                                    ]);
+                            })
                             ->searchable()
                             ->preload()
-                            ->getOptionLabelUsing(
-                                fn($value): ?string =>
-                                'Contribution #' . $value . ' - ' . \App\Models\Contribution::find($value)?->evenement->titre
-                            )
                             ->label('Contribution'),
                         Forms\Components\Select::make('pret_id')
-                            ->relationship('pret', 'id')
+                            ->options(function () {
+                                return \App\Models\Pret::with('membre.user')
+                                    ->get()
+                                    ->mapWithKeys(fn($pret) => [
+                                        $pret->id => 'Prêt #' . $pret->id . ' - ' .
+                                            $pret->membre->user->name . ' ' . $pret->membre->user->prenom . ' - ' .
+                                            number_format($pret->montant_principal, 0, ',', ' ') . ' FCFA - ' .
+                                            $pret->statut
+                                    ]);
+                            })
                             ->searchable()
                             ->preload()
-                            ->getOptionLabelUsing(
-                                fn($value): ?string =>
-                                'Prêt #' . $value . ' - ' . \App\Models\Pret::find($value)?->membre->user->name
-                            )
                             ->label('Prêt'),
                     ])
                     ->columns(3)

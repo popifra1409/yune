@@ -10,6 +10,8 @@ class Dashboard extends BaseDashboard
     {
         return [
             \App\Filament\Widgets\StatsOverview::class,
+            \App\Filament\Widgets\ComptabiliteStats::class,
+            \App\Filament\Widgets\FluxFinanciersChart::class,
             \App\Filament\Widgets\ContributionsChart::class,
             \App\Filament\Widgets\EvenementsChart::class,
             \App\Filament\Widgets\LatestContributions::class,
