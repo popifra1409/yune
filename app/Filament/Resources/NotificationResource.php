@@ -16,8 +16,11 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class NotificationResource extends Resource
 {
     protected static ?string $model = Notification::class;
+    protected static ?string $navigationGroup = 'Communication';
+    protected static ?string $navigationIcon = 'heroicon-o-bell';
+    protected static ?int $navigationSort = 4;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    //protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
     public static function form(Form $form): Form
     {

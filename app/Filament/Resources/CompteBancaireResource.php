@@ -16,8 +16,11 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class CompteBancaireResource extends Resource
 {
     protected static ?string $model = CompteBancaire::class;
+    protected static ?string $navigationGroup = 'Comptabilité';
+    protected static ?string $navigationIcon = 'heroicon-o-building-library';
+    protected static ?int $navigationSort = 1;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    //protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
     public static function form(Form $form): Form
     {

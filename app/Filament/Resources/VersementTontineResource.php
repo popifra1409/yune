@@ -16,8 +16,11 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class VersementTontineResource extends Resource
 {
     protected static ?string $model = VersementTontine::class;
+    protected static ?string $navigationGroup = 'Tontines';
+    protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
+    protected static ?int $navigationSort = 3;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    //protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
     public static function form(Form $form): Form
     {
@@ -46,6 +49,18 @@ class VersementTontineResource extends Resource
                             ->label('Montant'),
                     ])
                     ->columns(3),
+
+                Forms\Components\TextInput::make('montant_supplementaire')
+                    ->numeric()
+                    ->prefix('FCFA')
+                    ->default(0)
+                    ->helperText('Montant supplémentaire au-delà du montant périodique minimum')
+                    ->label('Montant supplémentaire'),
+                Forms\Components\TextInput::make('montant_total_verse')
+                    ->numeric()
+                    ->prefix('FCFA')
+                    ->disabled()
+                    ->label('Montant total versé'),
 
                 Forms\Components\Section::make('Dates')
                     ->schema([
@@ -87,6 +102,15 @@ class VersementTontineResource extends Resource
                     ->money('XAF')
                     ->sortable()
                     ->label('Montant'),
+                Tables\Columns\TextColumn::make('montant_supplementaire')
+                    ->money('XAF')
+                    ->sortable()
+                    ->toggleable()
+                    ->label('Supplément'),
+                Tables\Columns\TextColumn::make('montant_total_verse')
+                    ->money('XAF')
+                    ->sortable()
+                    ->label('Total versé'),
                 Tables\Columns\TextColumn::make('date_versement_prevue')
                     ->date('d/m/Y')
                     ->sortable()

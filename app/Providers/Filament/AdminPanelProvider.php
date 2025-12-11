@@ -53,6 +53,15 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+            ])
+            ->navigationGroups([
+                'Membres',
+                'Finance',
+                'Tontines',
+                'Projets',
+                'Communication',
+                'Administration',
+                'Comptabilité',
             ]);
     }
 }

@@ -16,8 +16,11 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class ParticipationTontineResource extends Resource
 {
     protected static ?string $model = ParticipationTontine::class;
+    protected static ?string $navigationGroup = 'Tontines';
+    protected static ?string $navigationIcon = 'heroicon-o-user-plus';
+    protected static ?int $navigationSort = 2;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    //protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
     public static function form(Form $form): Form
     {
