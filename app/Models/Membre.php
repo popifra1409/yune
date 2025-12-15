@@ -24,6 +24,8 @@ class Membre extends Model
         'solde_fonds_secours',
         'solde_fonds_roulement',
         'participe_prets',
+        'epargne_simple',
+        'epargne_scolaire',
     ];
 
     protected $casts = [
@@ -34,6 +36,8 @@ class Membre extends Model
         'solde_fonds_roulement' => 'decimal:2',
         'frais_inscription_paye' => 'boolean',
         'participe_prets' => 'boolean',
+        'epargne_simple' => 'decimal:2',
+        'epargne_scolaire' => 'decimal:2',
     ];
 
     // Relations
@@ -80,5 +84,13 @@ class Membre extends Model
     public function prets()
     {
         return $this->hasMany(Pret::class);
+    }
+    
+    public function getTotalActifsAttribute(): float
+    {
+        return $this->solde_fonds_secours +
+            $this->solde_fonds_roulement +
+            $this->epargne_simple +
+            $this->epargne_scolaire;
     }
 }

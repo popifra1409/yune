@@ -66,11 +66,22 @@ class ViewMembre extends ViewRecord
                         Components\TextEntry::make('solde_fonds_roulement')
                             ->money('XAF')
                             ->label('Fonds de roulement'),
+                        Components\TextEntry::make('epargne_simple')
+                            ->money('XAF')
+                            ->label('Épargne simple'),
+                        Components\TextEntry::make('epargne_scolaire')
+                            ->money('XAF')
+                            ->label('Épargne scolaire'),
+                        Components\TextEntry::make('total_actifs')
+                            ->money('XAF')
+                            ->getStateUsing(fn($record) => $record->total_actifs)
+                            ->label('Total des actifs')
+                            ->columnSpanFull(),
                         Components\IconEntry::make('participe_prets')
                             ->boolean()
                             ->label('Participe aux prêts'),
                     ])
-                    ->columns(3),
+                    ->columns(4),
 
                 Components\Section::make('Historique des prêts')
                     ->schema([

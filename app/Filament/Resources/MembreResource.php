@@ -129,11 +129,21 @@ class MembreResource extends Resource
                                             ->prefix('FCFA')
                                             ->default(0)
                                             ->label('Solde fonds de roulement'),
+                                        Forms\Components\TextInput::make('epargne_simple')
+                                            ->numeric()
+                                            ->prefix('FCFA')
+                                            ->default(0)
+                                            ->label('Épargne simple'),
+                                        Forms\Components\TextInput::make('epargne_scolaire')
+                                            ->numeric()
+                                            ->prefix('FCFA')
+                                            ->default(0)
+                                            ->label('Épargne scolaire'),
                                         Forms\Components\Toggle::make('participe_prets')
                                             ->label('Participe aux prêts')
                                             ->helperText('Le membre doit avoir un solde fonds de roulement pour participer'),
                                     ])
-                                    ->columns(3),
+                                    ->columns(5),
                             ]),
                     ])
                     ->columnSpanFull(),
