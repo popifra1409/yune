@@ -16,11 +16,19 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class EvenementResource extends Resource
 {
     protected static ?string $model = Evenement::class;
-    protected static ?string $navigationGroup = 'Finance';
     protected static ?string $navigationIcon = 'heroicon-o-calendar';
     protected static ?int $navigationSort = 2;
 
     //protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('Finance');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Events');
+    }
 
     public static function form(Form $form): Form
     {

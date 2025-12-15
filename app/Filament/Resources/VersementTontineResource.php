@@ -16,11 +16,19 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class VersementTontineResource extends Resource
 {
     protected static ?string $model = VersementTontine::class;
-    protected static ?string $navigationGroup = 'Tontines';
     protected static ?string $navigationIcon = 'heroicon-o-currency-dollar';
     protected static ?int $navigationSort = 3;
 
     //protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('Rotating Savings');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Tontine Payments');
+    }
 
     public static function form(Form $form): Form
     {

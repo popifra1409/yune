@@ -16,11 +16,19 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class ContributionResource extends Resource
 {
     protected static ?string $model = Contribution::class;
-    protected static ?string $navigationGroup = 'Finance';
     protected static ?string $navigationIcon = 'heroicon-o-banknotes';
     protected static ?int $navigationSort = 3;
 
     //protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('Finance');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Contributions');
+    }
 
     public static function form(Form $form): Form
     {

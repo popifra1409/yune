@@ -17,7 +17,7 @@ class Dashboard extends BaseDashboard
             \App\Filament\Widgets\LatestContributions::class,
         ];
     }
-    
+
     public function getColumns(): int | string | array
     {
         return 2;

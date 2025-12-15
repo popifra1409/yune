@@ -16,11 +16,28 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class MembreResource extends Resource
 {
     protected static ?string $model = Membre::class;
-    protected static ?string $navigationGroup = 'Membres';
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
     protected static ?int $navigationSort = 1;
 
-    //protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('Members');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Members');
+    }
+
+    public static function getPluralLabel(): string
+    {
+        return __('Members');
+    }
+
+    public static function getLabel(): string
+    {
+        return __('Member');
+    }
 
     public static function form(Form $form): Form
     {

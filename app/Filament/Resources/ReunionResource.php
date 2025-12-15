@@ -16,11 +16,19 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 class ReunionResource extends Resource
 {
     protected static ?string $model = Reunion::class;
-    protected static ?string $navigationGroup = 'Communication';
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
     protected static ?int $navigationSort = 1;
 
     //protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    public static function getNavigationGroup(): ?string
+    {
+        return __('Communication');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Meetings');
+    }
 
     public static function form(Form $form): Form
     {
