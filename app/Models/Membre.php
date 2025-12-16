@@ -85,7 +85,12 @@ class Membre extends Model
     {
         return $this->hasMany(Pret::class);
     }
-    
+
+    public function sanctions()
+    {
+        return $this->hasMany(Sanction::class, 'membre_id');
+    }
+
     public function getTotalActifsAttribute(): float
     {
         return $this->solde_fonds_secours +

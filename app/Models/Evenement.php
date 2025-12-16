@@ -51,4 +51,9 @@ class Evenement extends Model
     {
         return $this->hasMany(Contribution::class);
     }
+
+    public function presences()
+    {
+        return $this->hasMany(PresenceEvenement::class);
+    }
 }

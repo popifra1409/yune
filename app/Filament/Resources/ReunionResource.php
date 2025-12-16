@@ -58,13 +58,15 @@ class ReunionResource extends Resource
                             ->label('Lieu'),
                         Forms\Components\Select::make('type')
                             ->options([
-                                'ordinaire' => 'Ordinaire',
-                                'extraordinaire' => 'Extraordinaire',
-                                'bureau' => 'Bureau',
+                                'assemblee_ordinaire' => 'Assemblée ordinaire',
+                                'reunion_executif' => 'Réunion de l\'exécutif',
+                                'assemblee_extraordinaire' => 'Assemblée extraordinaire',
+                                'reunion_commissions' => 'Réunion de commissions',
+                                'bureau' => 'Réunion du bureau',
                             ])
                             ->required()
-                            ->default('ordinaire')
-                            ->label('Type'),
+                            ->default('assemblee_ordinaire')
+                            ->label('Type de réunion'),
                         Forms\Components\Select::make('statut')
                             ->options([
                                 'planifiee' => 'Planifiée',
@@ -98,9 +100,20 @@ class ReunionResource extends Resource
                 Tables\Columns\TextColumn::make('type')
                     ->badge()
                     ->color(fn(string $state): string => match ($state) {
-                        'ordinaire' => 'gray',
-                        'extraordinaire' => 'warning',
-                        'bureau' => 'info',
+                        'assemblee_ordinaire' => 'success',
+                        'reunion_executif' => 'info',
+                        'assemblee_extraordinaire' => 'warning',
+                        'reunion_commissions' => 'gray',
+                        'bureau' => 'primary',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                        'assemblee_ordinaire' => 'Assemblée ordinaire',
+                        'reunion_executif' => 'Réunion de l\'exécutif',
+                        'assemblee_extraordinaire' => 'Assemblée extraordinaire',
+                        'reunion_commissions' => 'Réunion de commissions',
+                        'bureau' => 'Réunion du bureau',
+                        default => $state,
                     })
                     ->label('Type'),
                 Tables\Columns\TextColumn::make('statut')

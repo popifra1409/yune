@@ -25,6 +25,7 @@ class Pret extends Model
         'statut',
         'objet',
         'approuve_par_id',
+        'taux_automatique',
     ];
 
     protected $casts = [
@@ -36,6 +37,7 @@ class Pret extends Model
         'montant_restant' => 'decimal:2',
         'date_octroi' => 'date',
         'date_echeance' => 'date',
+        'taux_automatique' => 'boolean',
     ];
 
     public function membre(): BelongsTo
@@ -56,7 +58,17 @@ class Pret extends Model
     // Calculer les intérêts et montants
     public function calculerMontants(): void
     {
-        $interets = ($this->montant_principal * $this->taux_interet / 100);
+        // Nouvelle règle : 20% pour 5 mois max, 40%/mois après le 5ème mois
+        if ($this->duree_mois <= 5) {
+            // Taux fixe de 20% pour 5 mois max
+            $interets = ($this->montant_principal * 0.20);
+        } else {
+            // 20% pour les 5 premiers mois + 40% par mois supplémentaire
+            $interets = ($this->montant_principal * 0.20);
+            $moisSupplementaires = $this->duree_mois - 5;
+            $interets += ($this->montant_principal * 0.40 * $moisSupplementaires);
+        }
+
         $this->montant_total = $this->montant_principal + $interets;
         $this->montant_mensuel = $this->montant_total / $this->duree_mois;
         $this->montant_restant = $this->montant_total;

@@ -69,22 +69,48 @@ class PretResource extends Resource
                                 $set('montant_restant', $total);
                             })
                             ->label('Montant principal'),
+                        Forms\Components\Toggle::make('taux_automatique')
+                            ->label('Calcul automatique du taux')
+                            ->default(true)
+                            ->reactive()
+                            ->helperText('20% fixe pour 5 mois max, puis 40% par mois supplémentaire')
+                            ->afterStateUpdated(function ($state, callable $get, callable $set) {
+                                if ($state) {
+                                    // Recalculer avec le taux automatique
+                                    $principal = $get('montant_principal') ?? 0;
+                                    $duree = (int) ($get('duree_mois') ?? 1);
+
+                                    if ($duree <= 5) {
+                                        $interets = $principal * 0.20;
+                                    } else {
+                                        $interets = $principal * 0.20;
+                                        $moisSupplementaires = $duree - 5;
+                                        $interets += $principal * 0.40 * $moisSupplementaires;
+                                    }
+
+                                    $total = $principal + $interets;
+                                    $set('montant_total', $total);
+                                    $set('montant_mensuel', $total / $duree);
+                                    $set('montant_restant', $total);
+                                }
+                            }),
+
                         Forms\Components\TextInput::make('taux_interet')
-                            ->required()
                             ->numeric()
                             ->suffix('%')
-                            ->default(10)
+                            ->default(20)
                             ->reactive()
+                            ->visible(fn(callable $get) => !$get('taux_automatique'))
                             ->afterStateUpdated(function ($state, callable $get, callable $set) {
                                 $principal = $get('montant_principal') ?? 0;
-                                $duree = $get('duree_mois') ?? 1;
+                                $duree = (int) ($get('duree_mois') ?? 1);
                                 $interets = ($principal * $state / 100);
                                 $total = $principal + $interets;
                                 $set('montant_total', $total);
                                 $set('montant_mensuel', $total / $duree);
                                 $set('montant_restant', $total);
                             })
-                            ->label('Taux d\'intérêt'),
+                            ->label('Taux d\'intérêt manuel'),
                         Forms\Components\TextInput::make('duree_mois')
                             ->required()
                             ->numeric()

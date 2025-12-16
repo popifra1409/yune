@@ -113,6 +113,42 @@ class ViewMembre extends ViewRecord
                     ])
                     ->collapsible(),
 
+                Components\Section::make('Sanctions')
+                    ->schema([
+                        Components\RepeatableEntry::make('sanctions')
+                            ->schema([
+                                Components\TextEntry::make('type_sanction')
+                                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                                        'retard_reunion' => 'Retard à une réunion',
+                                        'absence_non_justifiee' => 'Absence non justifiée',
+                                        'echec_tontine' => 'Échec de tontine',
+                                        'indiscipline' => 'Indiscipline',
+                                        'manquement_reglement' => 'Manquement au règlement',
+                                        'autre' => 'Autre',
+                                    })
+                                    ->badge()
+                                    ->label('Type'),
+                                Components\TextEntry::make('motif')
+                                    ->label('Motif'),
+                                Components\TextEntry::make('montant_amende')
+                                    ->money('XAF')
+                                    ->label('Amende'),
+                                Components\TextEntry::make('date_sanction')
+                                    ->date('d/m/Y')
+                                    ->label('Date'),
+                                Components\TextEntry::make('statut_paiement')
+                                    ->badge()
+                                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                                        'impaye' => 'Impayé',
+                                        'paye' => 'Payé',
+                                        'annule' => 'Annulé',
+                                    })
+                                    ->label('Statut'),
+                            ])
+                            ->columns(5),
+                    ])
+                    ->collapsible(),
+
                 Components\Section::make('Historique des contributions aux événements')
                     ->schema([
                         Components\RepeatableEntry::make('contributions')
